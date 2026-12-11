@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Plot Availability</title>
+    <link rel="stylesheet" href="./css/style.css">
+</head>
+
+<body>
+    <div class="container">
+
+        <div class="head">
+            <h1>Kolam 3 Sahabat</h1>
+            <p class="subtitle">760 Plots</p>
+        </div>
+
+        <div class="kolam-info-container">
+            <div class="img-container">
+                <div class="summary">
+                    <div class="summary-card">
+                        <h2 id="availableCount" class="available-text">760</h2>
+                        <div>Available</div>
+                    </div>
+
+                    <div class="summary-card">
+                        <h2 id="takenCount" class="taken-text">0</h2>
+                        <div>Taken</div>
+                    </div>
+
+                    <div class="summary-card">
+                        <h2>760</h2>
+                        <div>Total Plots</div>
+                    </div>
+                </div>
+                <img src="/img/kolam.jpg" alt="Kolam 3 Sahabat" class="kolam-image">
+            </div>
+            <div class="info-container">
+                <div class="details">
+                    <h3>Zon A</h3>
+                    <p>001 - 103</p>
+                    <p>675 - 760</p>
+                    <hr />
+                    <h3>Zon B</h3>
+                    <p>104 - 247</p>
+                    <hr />
+                    <h3>Zon C</h3>
+                    <p>447 - 674</p>
+                    <hr />
+                    <h3>Zon D</h3>
+                    <p>259 - 446</p>
+                </div>
+                <div class="legend">
+                    <span><i class="dot green"></i> Available</span>
+                    <span><i class="dot red"></i> Taken</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- <div class="controls">
+            <input type="number" id="searchInput" placeholder="Search plot number..." min="1" max="760">
+
+            <select id="filterSelect">
+                <option value="all">All Plots</option>
+                <option value="available">Available</option>
+                <option value="taken">Taken</option>
+            </select>
+        </div> -->
+
+        <div id="plotGrid" class="plot-grid"></div>
+
+        <div id="plotInfo" class="plot-info"></div>
+
+        <div class="pagination">
+            <button class="nav" id="prevBtn">Previous</button>
+            <span id="pageInfo">Page 1 / 8</span>
+            <button class="nav" id="nextBtn">Next</button>
+        </div>
+
+        <div class="status" id="status">
+            Loading plot availability...
+        </div>
+
+    </div>
+
+    <script>
+        // Replace this with your deployed Apps Script URL.
+        const API_URL = 'https://script.google.com/macros/s/AKfycbycxzKSAxgduf_c3LGrN7XFku_kPjYqkEUKhWiV118ytQ3WEYp961YvMod9GkVUDMIPbA/exec';
+
+        const TOTAL_PLOTS = 760;
+        const PAGE_SIZE = 200;
+        const REFRESH_INTERVAL = 15000;
+
+        let takenPlots = new Set();
+        let currentPage = 1;
+        let isLoading = false;
+        let requestScript = null;
+        let lastUpdated = null;
+
+        // const searchInput = document.getElementById('searchInput');
+        // const filterSelect = document.getElementById('filterSelect');
+        const plotGrid = document.getElementById('plotGrid');
+        const plotInfo = document.getElementById('plotInfo');
+        const status = document.getElementById('status');
+
+        // JSONP callback called by Google Apps Script.
+        window.handlePlotData = function (response) {
+            isLoading = false;
+
+            if (!response || !response.success) {
+                status.textContent = 'Unable to load plot availability.';
+                return;
+            }
+
+            takenPlots = new Set(
+                response.takenPlots
+                    .map(Number)
+                    .filter(p =>
+                        Number.isInteger(p) &&
+                        p >= 1 &&
+                        p <= TOTAL_PLOTS
+                    )
+            );
+
+            updateSummary();
+            renderPlots();
+
+            lastUpdated = Date.now();
+            updateLastUpdated();
+        };
+
+        function updateLastUpdated() {
+            if (!lastUpdated) return;
+
+            const seconds = Math.floor((Date.now() - lastUpdated) / 1000);
+
+            status.textContent = `Last updated: ${seconds} ${seconds === 1 ? 'second' : 'seconds'} ago`;
+        }
+
+        function loadAvailability() {
+            if (isLoading) return;
+
+            if (API_URL === 'PASTE_YOUR_APPS_SCRIPT_URL_HERE') {
+                status.textContent = 'Please configure your API_URL first.';
+                return;
+            }
+
+            isLoading = true;
+            status.textContent = 'Updating plot availability...';
+
+            if (requestScript) requestScript.remove();
+
+            requestScript = document.createElement('script');
+
+            requestScript.src =
+                API_URL +
+                '?page=api&callback=handlePlotData&t=' +
+                Date.now();
+
+            requestScript.onerror = function () {
+                isLoading = false;
+                status.textContent = 'Connection error. Please try again.';
+            };
+
+            document.body.appendChild(requestScript);
+        }
+
+        function updateSummary() {
+            const taken = takenPlots.size;
+
+            document.getElementById('takenCount').textContent = taken;
+            document.getElementById('availableCount').textContent =
+                TOTAL_PLOTS - taken;
+        }
+
+        function renderPlots() {
+            // const search = searchInput.value.trim();
+            // const filter = filterSelect.value;
+
+            const plots = [];
+
+            for (let i = 1; i <= TOTAL_PLOTS; i++) {
+                const isTaken = takenPlots.has(i);
+
+                // if (search && !String(i).includes(search)) continue;
+                // if (filter === 'taken' && !isTaken) continue;
+                // if (filter === 'available' && isTaken) continue;
+
+                plots.push(i);
+            }
+
+            const totalPages = Math.max(
+                1,
+                Math.ceil(plots.length / PAGE_SIZE)
+            );
+
+            currentPage = Math.min(currentPage, totalPages);
+
+            const start = (currentPage - 1) * PAGE_SIZE;
+            const visiblePlots = plots.slice(start, start + PAGE_SIZE);
+
+            plotGrid.innerHTML = '';
+
+            if (visiblePlots.length === 0) {
+                plotGrid.innerHTML =
+                    '<div class="empty">No matching plots found.</div>';
+            }
+
+            visiblePlots.forEach(function (plotNumber) {
+                const isTaken = takenPlots.has(plotNumber);
+                const button = document.createElement('button');
+
+                button.className =
+                    'plot ' + (isTaken ? 'taken' : 'available');
+
+                button.textContent = plotNumber;
+                // button.onclick = function () {
+                //     showPlotInfo(plotNumber);
+                // };
+
+                plotGrid.appendChild(button);
+            });
+
+            document.getElementById('pageInfo').textContent =
+                'Page ' + currentPage + ' / ' + totalPages;
+
+            document.getElementById('prevBtn').disabled =
+                currentPage <= 1;
+
+            document.getElementById('nextBtn').disabled =
+                currentPage >= totalPages;
+        }
+
+        // function showPlotInfo(plotNumber) {
+        //     const isTaken = takenPlots.has(plotNumber);
+
+        //     plotInfo.style.display = 'block';
+        //     plotInfo.textContent =
+        //         'Plot ' + plotNumber + ' — ' +
+        //         (isTaken ? 'Taken' : 'Available');
+
+        //     plotInfo.style.color = isTaken ? '#dc2626' : '#16a34a';
+        //     plotInfo.style.fontWeight = 'bold';
+        // }
+
+        function changePage(direction) {
+            currentPage += direction;
+            plotInfo.style.display = 'none';
+            renderPlots();
+        }
+
+        // searchInput.addEventListener('input', function () {
+        //     currentPage = 1;
+        //     plotInfo.style.display = 'none';
+        //     renderPlots();
+        // });
+
+        // filterSelect.addEventListener('change', function () {
+        //     currentPage = 1;
+        //     plotInfo.style.display = 'none';
+        //     renderPlots();
+        // });
+
+        document.getElementById('prevBtn').addEventListener(
+            'click', () => changePage(-1)
+        );
+
+        document.getElementById('nextBtn').addEventListener(
+            'click', () => changePage(1)
+        );
+
+        loadAvailability();
+        setInterval(loadAvailability, REFRESH_INTERVAL);
+        setInterval(updateLastUpdated, 1000);
+    </script>
+</body>
+
+</html>
