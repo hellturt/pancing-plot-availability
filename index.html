@@ -18,44 +18,45 @@
 
         <div class="kolam-info-container">
             <div class="img-container">
-                <div class="summary">
-                    <div class="summary-card">
-                        <h2 id="availableCount" class="available-text">760</h2>
-                        <div>Available</div>
+
+                <div class="gallery">
+                    <button class="slider-btn prev" onclick="changeSlide(-1)">&#10094;</button>
+
+                    <div class="slider">
+                        <img src="./img/kolam.jpg" alt="Kolam 3 Sahabat" class="kolam-image active">
+                        <img src="./img/layout.jpg" alt="Layout Kolam 3 Sahabat" class="kolam-image">
                     </div>
 
-                    <div class="summary-card">
-                        <h2 id="takenCount" class="taken-text">0</h2>
-                        <div>Taken</div>
-                    </div>
+                    <button class="slider-btn next" onclick="changeSlide(1)">&#10095;</button>
 
-                    <div class="summary-card">
-                        <h2>760</h2>
-                        <div>Total Plots</div>
+                    <div class="slider-dots">
+                        <span class="dot active" onclick="currentSlide(0)"></span>
+                        <span class="dot" onclick="currentSlide(1)"></span>
                     </div>
                 </div>
-                <img src="./img/kolam.jpg" alt="Kolam 3 Sahabat" class="kolam-image">
             </div>
-            <div class="info-container">
-                <div class="details">
-                    <h3>Zon A</h3>
-                    <p>001 - 103</p>
-                    <p>675 - 760</p>
-                    <hr />
-                    <h3>Zon B</h3>
-                    <p>104 - 247</p>
-                    <hr />
-                    <h3>Zon C</h3>
-                    <p>447 - 674</p>
-                    <hr />
-                    <h3>Zon D</h3>
-                    <p>259 - 446</p>
+
+            <div class="summary">
+                <div class="summary-card">
+                    <h2 id="availableCount" class="available-text">760</h2>
+                    <div>Available</div>
                 </div>
-                <div class="legend">
-                    <span><i class="dot green"></i> Available</span>
-                    <span><i class="dot red"></i> Taken</span>
+
+                <div class="summary-card">
+                    <h2 id="takenCount" class="taken-text">0</h2>
+                    <div>Taken</div>
+                </div>
+
+                <div class="summary-card">
+                    <h2>760</h2>
+                    <div>Total Plots</div>
                 </div>
             </div>
+
+            <!-- <div class="legend">
+                <span><i class="dot green"></i> Available</span>
+                <span><i class="dot red"></i> Taken</span>
+            </div> -->
         </div>
 
         <!-- <div class="controls">
@@ -97,9 +98,11 @@
         let isLoading = false;
         let requestScript = null;
         let lastUpdated = null;
+        let slideIndex = 0;
 
-        // const searchInput = document.getElementById('searchInput');
-        // const filterSelect = document.getElementById('filterSelect');
+        const slides = document.querySelectorAll('.kolam-image');
+        const dots = document.querySelectorAll('.dot');
+
         const plotGrid = document.getElementById('plotGrid');
         const plotInfo = document.getElementById('plotInfo');
         const status = document.getElementById('status');
@@ -232,35 +235,29 @@
                 currentPage >= totalPages;
         }
 
-        // function showPlotInfo(plotNumber) {
-        //     const isTaken = takenPlots.has(plotNumber);
-
-        //     plotInfo.style.display = 'block';
-        //     plotInfo.textContent =
-        //         'Plot ' + plotNumber + ' — ' +
-        //         (isTaken ? 'Taken' : 'Available');
-
-        //     plotInfo.style.color = isTaken ? '#dc2626' : '#16a34a';
-        //     plotInfo.style.fontWeight = 'bold';
-        // }
-
         function changePage(direction) {
             currentPage += direction;
             plotInfo.style.display = 'none';
             renderPlots();
         }
 
-        // searchInput.addEventListener('input', function () {
-        //     currentPage = 1;
-        //     plotInfo.style.display = 'none';
-        //     renderPlots();
-        // });
+        function showSlide(index) {
+            slideIndex = (index + slides.length) % slides.length;
 
-        // filterSelect.addEventListener('change', function () {
-        //     currentPage = 1;
-        //     plotInfo.style.display = 'none';
-        //     renderPlots();
-        // });
+            slides.forEach(slide => slide.classList.remove('active'));
+            dots.forEach(dot => dot.classList.remove('active'));
+
+            slides[slideIndex].classList.add('active');
+            dots[slideIndex].classList.add('active');
+        }
+
+        function changeSlide(direction) {
+            showSlide(slideIndex + direction);
+        }
+
+        function currentSlide(index) {
+            showSlide(index);
+        }
 
         document.getElementById('prevBtn').addEventListener(
             'click', () => changePage(-1)

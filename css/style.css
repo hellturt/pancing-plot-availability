@@ -35,7 +35,7 @@ h1 {
 
 .kolam-info-container {
   display: grid;
-  grid-template-columns: 60% 40%;
+  grid-template-columns: 4fr 1fr;
   gap: 15px;
   position: relative;
   margin-bottom: 30px;
@@ -52,9 +52,6 @@ h1 {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  position: absolute;
-  right: 16px;
-  bottom: 16px;
 }
 .kolam-info-container .summary .summary-card {
   background: white;
@@ -65,6 +62,76 @@ h1 {
 .kolam-info-container .summary .summary-card h2 {
   margin: 0;
   font-size: 22px;
+}
+.kolam-info-container .gallery {
+  position: relative;
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+}
+.kolam-info-container .gallery .slider {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 12px;
+}
+.kolam-info-container .gallery .kolam-image {
+  display: none;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+.kolam-info-container .gallery .kolam-image.active {
+  display: block;
+  animation: slideFade 0.6s ease;
+}
+@keyframes slideFade {
+  from {
+    opacity: 0;
+    transform: scale(1.03);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.kolam-info-container .gallery .slider-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(0, 0, 0, 0.5);
+  color: white;
+  border: none;
+  padding: 12px 16px;
+  cursor: pointer;
+  border-radius: 50%;
+  transition: background 0.3s ease;
+  z-index: 2;
+}
+.kolam-info-container .gallery .slider-btn.prev {
+  left: 10px;
+}
+.kolam-info-container .gallery .slider-btn.next {
+  right: 10px;
+}
+.kolam-info-container .gallery .slider-btn:hover {
+  background: rgba(0, 0, 0, 0.8);
+}
+.kolam-info-container .gallery .slider-dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+.kolam-info-container .gallery .dot {
+  width: 10px;
+  height: 10px;
+  background: #ccc;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.kolam-info-container .gallery .dot.active {
+  background: #333;
 }
 .kolam-info-container .legend {
   display: flex;
@@ -80,31 +147,7 @@ h1 {
   align-items: center;
   gap: 6px;
 }
-.kolam-info-container .info-container {
-  padding: 0 15px 15px;
-  border-radius: 10px;
-}
-.kolam-info-container .info-container h3 {
-  margin-top: 0;
-  margin-bottom: 5px;
-  color: #fff;
-}
-.kolam-info-container .info-container p {
-  margin: 0;
-  color: #ccc;
-}
 @media (max-width: 860px) {
-  .kolam-info-container .summary {
-    margin-top: 10px;
-    position: relative;
-    flex-direction: row;
-    gap: 6px;
-    right: 0;
-    bottom: 0;
-  }
-  .kolam-info-container .summary .summary-card {
-    flex: 1;
-  }
   .kolam-info-container .img-container {
     display: flex;
     flex-direction: column-reverse;
