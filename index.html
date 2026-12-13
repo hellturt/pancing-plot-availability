@@ -9,6 +9,13 @@
 </head>
 
 <body>
+    <div id="maintenanceScreen" class="maintenance-screen">
+        <div class="maintenance-content">
+            <h1>Kolam 3 Sahabat</h1>
+            <h2>- Under Maintenance -</h2>
+            <p id="maintenanceMessage"></p>
+        </div>
+    </div>
     <div class="container">
 
         <div class="head">
@@ -88,6 +95,8 @@
     <script>
         // Replace this with your deployed Apps Script URL.
         const API_URL = 'https://script.google.com/macros/s/AKfycbycxzKSAxgduf_c3LGrN7XFku_kPjYqkEUKhWiV118ytQ3WEYp961YvMod9GkVUDMIPbA/exec';
+        const MAINTENANCE_MODE = false;
+        const MAINTENANCE_MESSAGE = 'We are currently performing scheduled maintenance. Please check back again later.';
 
         const TOTAL_PLOTS = 760;
         const PAGE_SIZE = 200;
@@ -106,6 +115,18 @@
         const plotGrid = document.getElementById('plotGrid');
         const plotInfo = document.getElementById('plotInfo');
         const status = document.getElementById('status');
+
+        // Maintenance mode handling
+        if (MAINTENANCE_MODE) {
+            document.querySelector('.container').style.display = 'none';
+            const maintenanceScreen = document.getElementById('maintenanceScreen');
+            maintenanceScreen.style.display = 'flex';
+            document.getElementById('maintenanceMessage').textContent = MAINTENANCE_MESSAGE;
+        } else {
+            loadAvailability();
+            setInterval(loadAvailability, REFRESH_INTERVAL);
+            setInterval(updateLastUpdated, 1000);
+        }
 
         // JSONP callback called by Google Apps Script.
         window.handlePlotData = function (response) {
@@ -267,9 +288,9 @@
             'click', () => changePage(1)
         );
 
-        loadAvailability();
-        setInterval(loadAvailability, REFRESH_INTERVAL);
-        setInterval(updateLastUpdated, 1000);
+        // loadAvailability();
+        // setInterval(loadAvailability, REFRESH_INTERVAL);
+        // setInterval(updateLastUpdated, 1000);
     </script>
 </body>
 
